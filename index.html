@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>한자 놀이터</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffd23f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한자놀이">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Hanja study app for Korean children around eight: one hundred characters of levels 8 and 7-II in themed sets, with word quizzes and writing from memory,, with flip cards, tracing with finger or pen, a meaning-and-sound quiz and a card matching game. Stars show what has been learned. 한자 8급 학습, 한자 카드, 따라쓰기.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Serif+KR:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#201f1d);--card:light-dark(#fff,#33312d);--ink:light-dark(#29261f,#f4f1ea);--on:#ffd23f;--ok:#2f9e57;--no:#d9483b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:640px;margin:auto;padding:16px 14px 40px}
+h1{font-weight:400;font-size:30px;margin:8px 0 14px}
+button{font:inherit;color:inherit;background:var(--card);border:0;border-radius:14px;min-height:52px;padding:8px 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button[aria-pressed=true],.main{background:var(--on);color:#29261f}
+button:focus-visible{outline:3px solid #1467c8}
+.hj{font-family:"Noto Serif KR",serif;font-weight:600;line-height:1.1}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.row>button{flex:1;min-width:0;padding:8px 2px;font-size:17px;white-space:nowrap}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid button{padding:8px 2px;font-size:13px}.grid .hj{display:block;font-size:30px}
+.big{display:block;width:100%;min-height:340px;text-align:center}.big .hj{display:block;font-size:170px}.big b{display:block;font-weight:400;font-size:36px}
+#pad{position:relative;width:min(100%,420px);aspect-ratio:1;margin:0 auto 12px;background:#fff;border-radius:16px;overflow:hidden}
+#pad canvas{position:absolute;inset:0;width:100%;height:100%}#draw{touch-action:none;cursor:crosshair}
+.q{text-align:center;font-size:30px;margin:10px 0 16px;min-height:130px}.q .hj{font-size:110px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two button{min-height:80px;font-size:22px}
+.two .hj{font-size:52px}
+.pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pairs button{min-height:90px;font-size:16px;padding:2px;word-break:keep-all}.pairs .hj{font-size:40px}
+.dot{display:block;width:28px;height:28px;border-radius:50%;margin:auto;border:2px solid #fff}
+button.ok{background:var(--ok);color:#fff}button.no{background:var(--no);color:#fff}
+#msg{text-align:center;min-height:32px;margin:10px 0;font-size:22px}
+</style></head><body><main>
+<h1>한자 놀이터 <small id="stars"></small></h1>
+<div class="row" id="levels" role="group" aria-label="급수"></div>
+<div class="row"><button id="install" hidden>앱설치</button></div>
+<div class="row" id="sets" role="group" aria-label="묶음"></div>
+<div class="row" id="modes" role="group" aria-label="놀이"></div>
+<div id="view"></div>
+<p id="msg" role="status"></p>
+</main>
+<script>
+const LEVELS={'8급':{
+'숫자':'一한 일,二두 이,三석 삼,四넉 사,五다섯 오,六여섯 륙,七일곱 칠,八여덟 팔,九아홉 구,十열 십',
+'자연':'日날 일,月달 월,火불 화,水물 수,木나무 목,金쇠 금,土흙 토,山메 산,靑푸를 청,白흰 백',
+'방향':'東동녘 동,西서녘 서,南남녘 남,北북녘 북,中가운데 중,大큰 대,小작을 소,長긴 장,寸마디 촌,外바깥 외',
+'가족':'父아비 부,母어미 모,兄형 형,弟아우 제,女계집 녀,人사람 인,先먼저 선,生날 생,民백성 민,王임금 왕',
+'학교':'學배울 학,校학교 교,敎가르칠 교,室집 실,韓한국 한,國나라 국,軍군사 군,門문 문,年해 년,萬일만 만'},
+'7급Ⅱ':{
+'생활':'家집 가,食밥 식,物물건 물,事일 사,手손 수,足발 족,車수레 차,電번개 전,話말씀 화,記기록할 기',
+'자연':'空빌 공,氣기운 기,江강 강,海바다 해,農농사 농,工장인 공,場마당 장,市저자 시,道길 도,力힘 력',
+'위치':'上윗 상,下아래 하,左왼 좌,右오른 우,前앞 전,後뒤 후,內안 내,間사이 간,方모 방,午낮 오',
+'사람':'男사내 남,子아들 자,姓성 성,名이름 명,孝효도 효,世인간 세,自스스로 자,立설 립,活살 활,動움직일 동',
+'마음':'正바를 정,直곧을 직,平평평할 평,安편안 안,全온전 전,不아닐 불,每매양 매,時때 시,答대답 답,漢한수 한'}};
+const WORDS={
+'8급':'學校학교,先生선생,父母부모,兄弟형제,靑年청년,國軍국군,南北남북,東西동서,校門교문,生日생일,外國외국,中學중학,敎室교실,三寸삼촌,火山화산,大王대왕,女人여인,校長교장,韓國한국,民國민국,土木토목,王室왕실',
+'7급Ⅱ':'家事가사,空氣공기,電車전차,食事식사,左右좌우,上下상하,前後전후,午前오전,午後오후,海軍해군,市場시장,自動자동,時間시간,姓名성명,正直정직,平安평안,孝子효자,農家농가,工場공장,記事기사,活動활동,電話전화,漢江한강,世上세상,每年매년,不足부족,電氣전기,人力인력,道立도립,安全안전,手記수기,萬物만물,男子남자,室內실내,直前직전,正答정답'};
+for(const L in LEVELS)for(const k in LEVELS[L])LEVELS[L][k]=LEVELS[L][k].split(',').map(s=>{const h=s[0],n=s.lastIndexOf(' '),m=s.slice(1,n),u=s.slice(n+1);return{h,m,u,t:m+' '+u}});
+for(const L in WORDS)WORDS[L]=WORDS[L].split(',').map(s=>({h:s.slice(0,2),t:s.slice(2)}));
+const ALL=L=>Object.values(LEVELS[L]).flat();
+let level='7급Ⅱ',SETS=LEVELS[level],hide=true;
+const MODES={card:'카드',write:'쓰기',quiz:'퀴즈',word:'낱말',pair:'짝'},$=i=>document.getElementById(i);
+let set='생활',mode='card',i=0,known=new Set(),penOnly=false,autoDone=false,timer;
+try{const v=JSON.parse(localStorage.getItem('hanja8'));if(v){known=new Set(v.known);penOnly=!!v.penOnly;autoDone='penOnly'in v&&v.penOnly;if(LEVELS[v.level]){level=v.level;SETS=LEVELS[level]}if(SETS[v.set])set=v.set;else set=Object.keys(SETS)[0]}}catch{}
+const save=()=>{try{localStorage.setItem('hanja8',JSON.stringify({known:[...known],penOnly,set,level}))}catch{}};
+const el=(tag,props={},...kids)=>{const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e};
+const hj=h=>el('span',{className:'hj',lang:'ko',textContent:h});
+const mix=a=>{a=[...a];for(let n=a.length-1;n>0;n--){const r=Math.random()*(n+1)|0;[a[n],a[r]]=[a[r],a[n]]}return a};
+const say=t=>$('msg').textContent=t;
+const stars=()=>$('stars').textContent=`★ ${ALL(level).filter(x=>known.has(x.h)).length}/50`;
+function btn(content,on,pressed){const b=el('button',{onclick:on},content);if(pressed!==undefined)b.setAttribute('aria-pressed',pressed);return b}
+function show(){clearTimeout(timer);say('');stars();
+  $('levels').replaceChildren(...Object.keys(LEVELS).map(k=>btn(k,()=>{level=k;SETS=LEVELS[k];set=Object.keys(SETS)[0];i=0;save();show()},k===level)));
+  $('sets').replaceChildren(...Object.keys(SETS).map(k=>btn(k,()=>{set=k;i=0;save();show()},k===set)));
+  $('modes').replaceChildren(...Object.entries(MODES).map(([k,n])=>btn(n,()=>{mode=k;show()},k===mode)));
+  $('view').replaceChildren();({card,write,quiz,word,pair})[mode]()}
+const step=d=>{i=(i+d+10)%10;show()};
+const nav=()=>el('div',{className:'row'},btn('◀ 이전',()=>step(-1)),btn('다음 ▶',()=>step(1)));
+function card(){const c=SETS[set][i];let open=true;
+  const big=el('button',{className:'big'});
+  const paint=()=>big.replaceChildren(hj(c.h),el('b',{textContent:open?c.t:'눌러서 뜻 보기'}));
+  big.onclick=()=>{open=!open;paint()};paint();
+  const list=el('div',{className:'grid'},...SETS[set].map((x,n)=>btn(el('span',{},hj(x.h),(known.has(x.h)?'★ ':'')+x.u),()=>{i=n;show()},n===i)));
+  $('view').append(big,el('p'),nav(),list)}
+function write(){const c=SETS[set][i],pad=el('div',{id:'pad'}),base=el('canvas',{width:600,height:600}),draw=el('canvas',{id:'draw',width:600,height:600});
+  draw.setAttribute('aria-label',c.t+' 따라 쓰는 칸');pad.append(base,draw);
+  const g=base.getContext('2d'),d=draw.getContext('2d');
+  const paint=()=>{g.clearRect(0,0,600,600);g.strokeStyle='#e3b9b9';g.lineWidth=2;g.setLineDash([10,10]);g.beginPath();g.moveTo(300,0);g.lineTo(300,600);g.moveTo(0,300);g.lineTo(600,300);g.stroke();g.fillStyle='#ddd';if(hide)return;g.textAlign='center';g.textBaseline='middle';g.font='600 460px "Noto Serif KR",serif';g.fillText(c.h,300,320)};
+  paint();document.fonts?.load('600 460px "Noto Serif KR"',c.h).then(paint,()=>{});
+  let id=null,cur=null,color='#2458c5',er=false,pan=null,panY=0;const strokes=[];
+  const pos=v=>{const r=draw.getBoundingClientRect();return[(v.clientX-r.x)*600/r.width,(v.clientY-r.y)*600/r.height]};
+  const line=(s,from=0)=>{d.globalCompositeOperation=s.er?'destination-out':'source-over';d.strokeStyle=d.fillStyle=s.c;d.lineWidth=s.er?60:22;d.lineCap=d.lineJoin='round';d.beginPath();
+    if(s.p.length===1){d.arc(...s.p[0],d.lineWidth/2,0,7);d.fill()}else{d.moveTo(...s.p[from]);for(const q of s.p.slice(from+1))d.lineTo(...q);d.stroke()}};
+  const redraw=()=>{d.clearRect(0,0,600,600);strokes.forEach(s=>line(s))};
+  const palm=btn('✋ 펜만',()=>{setPen(!penOnly);say(penOnly?'펜으로만 써져요. 손가락으로는 화면을 옮겨요.':'손가락으로도 써져요.')},penOnly);
+  const setPen=on=>{penOnly=on;palm.setAttribute('aria-pressed',on);save()};
+  draw.onpointerdown=v=>{v.preventDefault();
+    if(v.pointerType==='touch'&&penOnly){pan=v.pointerId;panY=v.clientY;return}
+    if(v.pointerType==='pen'&&!penOnly&&!autoDone){autoDone=true;setPen(true);say('펜으로 써요. 손가락으로는 화면을 옮겨요.')}
+    if(id!==null)return;id=v.pointerId;try{draw.setPointerCapture(id)}catch{}
+    cur={c:color,er:er||(v.pointerType==='pen'&&!!(v.buttons&32)),p:[pos(v)]};strokes.push(cur);line(cur)};
+  draw.onpointermove=v=>{if(v.pointerId===pan){scrollBy(0,panY-v.clientY);panY=v.clientY;return}
+    if(v.pointerId!==id)return;cur.p.push(pos(v));line(cur,cur.p.length-2)};
+  draw.onpointerup=draw.onpointercancel=v=>{if(v.pointerId===pan)pan=null;if(v.pointerId===id)id=null};
+  draw.oncontextmenu=v=>v.preventDefault();
+  const colors=el('div',{className:'row'});
+  const eraser=btn('지우개',()=>{er=!er;eraser.setAttribute('aria-pressed',er)},false);
+  for(const [name,c] of [['파랑','#2458c5'],['빨강','#d9483b'],['초록','#2f9e57'],['검정','#222222']]){
+    const b=btn(el('i',{className:'dot',style:'background:'+c}),()=>{color=c;er=false;eraser.setAttribute('aria-pressed',false);colors.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))},c===color);b.setAttribute('aria-label',name);colors.append(b)}
+  const tools=el('div',{className:'row'},palm,eraser,btn('되돌리기',()=>{strokes.pop();redraw()}),btn('모두 지움',()=>{strokes.length=0;redraw()}));
+  const peek=el('div',{className:'row'},btn(hide?'정답 보기':'안 보고 쓰기',()=>{hide=!hide;peek.firstChild.textContent=hide?'정답 보기':'안 보고 쓰기';paint()}));
+  const head=el('div',{className:'row'},el('div',{className:'q',style:'min-height:0;margin:0;flex:3',textContent:c.t}));
+  if('speechSynthesis'in window)head.append(btn('🔊 듣기',()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(c.t);u.lang='ko-KR';u.rate=.8;speechSynthesis.speak(u)}));
+  $('view').append(head,pad,peek,colors,tools,nav())}
+function quiz(){const order=mix(SETS[set]);let n=0,score=0;
+  const next=()=>{say('');if(n===10){$('view').replaceChildren(el('div',{className:'q',textContent:`10문제 중 ${score}개 맞았어요!`}),el('div',{className:'row'},btn('다시 풀기',show)));return}
+    const a=order[n],rev=n%2===1,opts=mix([a,...mix(ALL(level).filter(x=>x.h!==a.h&&x.t!==a.t)).slice(0,5)]);let missed=false;
+    const box=el('div',{className:'two'},...opts.map(o=>{const b=btn(rev?hj(o.h):o.t,()=>{
+      if(o!==a){b.className='no';b.disabled=true;missed=true;return say('다시 골라 볼까요?')}
+      b.className='ok';box.querySelectorAll('button').forEach(x=>x.disabled=true);if(!missed){score++;known.add(a.h);save();stars()}say('맞았어요!');n++;timer=setTimeout(next,900)});return b}));
+    $('view').replaceChildren(el('div',{textContent:`${n+1} / 10`}),el('div',{className:'q'},rev?`‘${a.t}’ 한자는?`:hj(a.h)),box)};
+  next()}
+function word(){const order=mix(WORDS[level]).slice(0,10);let n=0,score=0;
+  const next=()=>{say('');if(n===10){$('view').replaceChildren(el('div',{className:'q',textContent:`10문제 중 ${score}개 맞았어요!`}),el('div',{className:'row'},btn('다시 풀기',show)));return}
+    const a=order[n],rev=n%2===1,opts=mix([a,...mix(WORDS[level].filter(x=>x!==a)).slice(0,5)]);let missed=false;
+    const box=el('div',{className:'two'},...opts.map(o=>{const b=btn(rev?hj(o.h):o.t,()=>{
+      if(o!==a){b.className='no';b.disabled=true;missed=true;return say('다시 골라 볼까요?')}
+      b.className='ok';box.querySelectorAll('button').forEach(x=>x.disabled=true);if(!missed)score++;say(`${a.h} ${a.t}`);n++;timer=setTimeout(next,1300)});return b}));
+    $('view').replaceChildren(el('div',{textContent:`${n+1} / 10`}),el('div',{className:'q'},rev?`‘${a.t}’는 어느 것?`:hj(a.h)),box)};
+  next()}
+function pair(){const six=mix(ALL(level)).slice(0,8),cards=mix(six.flatMap(c=>[{c,k:'h'},{c,k:'t'}]));let first=null,busy=false,done=0,tries=0;
+  $('view').append(el('div',{className:'pairs'},...cards.map(x=>{const b=btn('?',()=>{
+    if(busy||b.dataset.open)return;b.dataset.open=1;b.replaceChildren(x.k==='h'?hj(x.c.h):x.c.t);
+    if(!first){first={x,b};return}
+    tries++;const f=first;first=null;
+    if(f.x.c===x.c){b.className=f.b.className='ok';if(++done===8)say(`다 찾았어요! ${tries}번 만에 성공`);return}
+    busy=true;timer=setTimeout(()=>{for(const y of[b,f.b]){delete y.dataset.open;y.replaceChildren('?')}busy=false},1100)});return b})));
+  say('한자와 뜻·음 짝을 찾아요.')}
+show();
+</script>
+<script>
+let installEvt=null;const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;ib.hidden=false});
+ib.onclick=async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch{}installEvt=null;ib.hidden=true};
+addEventListener('appinstalled',()=>ib.hidden=true);
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
