@@ -33,7 +33,9 @@ button:focus-visible{outline:3px solid #1467c8}
 .pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.pairs button{min-height:90px;font-size:16px;padding:2px;word-break:keep-all}.pairs .hj{font-size:40px}
 .dot{display:block;width:28px;height:28px;border-radius:50%;margin:auto;border:2px solid #fff}
 button.ok{background:var(--ok);color:#fff}button.no{background:var(--no);color:#fff}
-#msg{text-align:center;min-height:32px;margin:10px 0;font-size:22px}
+.words{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.words button{padding:8px 2px}.words .hj{display:block;font-size:30px}
+#msg:empty{background:none}
+#msg{position:sticky;bottom:8px;background:var(--bg);border-radius:12px;text-align:center;min-height:32px;margin:10px 0;font-size:22px}
 </style></head><body><main>
 <h1>한자 놀이터 <small id="stars"></small></h1>
 <div class="row" id="levels" role="group" aria-label="급수"></div>
@@ -57,8 +59,8 @@ const LEVELS={'8급':{
 '사람':'男사내 남,子아들 자,姓성 성,名이름 명,孝효도 효,世인간 세,自스스로 자,立설 립,活살 활,動움직일 동',
 '마음':'正바를 정,直곧을 직,平평평할 평,安편안 안,全온전 전,不아닐 불,每매양 매,時때 시,答대답 답,漢한수 한'}};
 const WORDS={
-'8급':'學校학교,先生선생,父母부모,兄弟형제,靑年청년,國軍국군,南北남북,東西동서,校門교문,生日생일,外國외국,中學중학,敎室교실,三寸삼촌,火山화산,大王대왕,女人여인,校長교장,韓國한국,民國민국,土木토목,王室왕실',
-'7급Ⅱ':'家事가사,空氣공기,電車전차,食事식사,左右좌우,上下상하,前後전후,午前오전,午後오후,海軍해군,市場시장,自動자동,時間시간,姓名성명,正直정직,平安평안,孝子효자,農家농가,工場공장,記事기사,活動활동,電話전화,漢江한강,世上세상,每年매년,不足부족,電氣전기,人力인력,道立도립,安全안전,手記수기,萬物만물,男子남자,室內실내,直前직전,正答정답'};
+'8급':'學校학교,先生선생,父母부모,兄弟형제,靑年청년,國軍국군,南北남북,東西동서,校門교문,生日생일,外國외국,中學중학,敎室교실,三寸삼촌,火山화산,大王대왕,女人여인,校長교장,韓國한국,民國민국,土木토목,王室왕실,一月일월,二月이월,三月삼월,四月사월,五月오월,六月유월,七月칠월,八月팔월,九月구월,十月시월,一年일년,三年삼년,十年십년,一生일생,一日일일,三日삼일,二十이십,五十오십,萬一만일,月中월중,水門수문,水軍수군,水中수중,生水생수,山水산수,山中산중,靑山청산,白日백일,白人백인,白金백금,靑軍청군,白軍백군,東門동문,西門서문,南門남문,北門북문,大門대문,中門중문,東山동산,西山서산,南山남산,北韓북한,南韓남한,東南동남,西南서남,東北동북,中東중동,大小대소,大學대학,小學소학,大軍대군,大人대인,小人소인,大國대국,小國소국,長女장녀,長兄장형,長生장생,室長실장,室外실외,外人외인,父兄부형,母女모녀,父女부녀,母校모교,母國모국,女王여왕,女軍여군,王女왕녀,父王부왕,生母생모,生父생부,四寸사촌,五寸오촌,人生인생,先王선왕,先金선금,生年생년,民生민생,國民국민,人民인민,王國왕국,國王국왕,國外국외,國母국모,三國삼국,軍人군인,門中문중,學生학생,學年학년,敎生교생,敎人교인,韓人한인,韓日한일,韓中한중,年中연중,萬年만년,萬人만인,萬國만국',
+'7급Ⅱ':'家事가사,空氣공기,電車전차,食事식사,左右좌우,上下상하,前後전후,午前오전,午後오후,海軍해군,市場시장,自動자동,時間시간,姓名성명,正直정직,平安평안,孝子효자,農家농가,工場공장,記事기사,活動활동,電話전화,漢江한강,世上세상,每年매년,不足부족,電氣전기,人力인력,道立도립,安全안전,手記수기,萬物만물,男子남자,室內실내,直前직전,正答정답,家門가문,家內가내,國家국가,王家왕가,人家인가,生家생가,食水식수,生食생식,外食외식,後食후식,間食간식,生物생물,人物인물,名物명물,事物사물,事後사후,事前사전,人事인사,工事공사,手足수족,名手명수,手工수공,手動수동,下手하수,車道차도,下車하차,水車수차,空車공차,名車명차,電力전력,電動전동,電子전자,日記일기,後記후기,記名기명,空間공간,空中공중,空軍공군,上空상공,生氣생기,人氣인기,活氣활기,江山강산,江南강남,江北강북,東海동해,西海서해,南海남해,海外해외,海上해상,海女해녀,海物해물,農民농민,農土농토,農場농장,農學농학,木工목공,工學공학,場內장내,場外장외,市內시내,市外시외,市立시립,市民시민,道民도민,道內도내,國道국도,水道수도,人道인도,國力국력,水力수력,火力화력,力道역도,活力활력,動力동력,下山하산,下校하교,下人하인,前年전년,前方전방,後方후방,後年후년,後門후문,內外내외,國內국내,中間중간,人間인간,四方사방,東方동방,方正방정,正午정오,男女남녀,女子여자,子女자녀,母子모자,父子부자,王子왕자,長子장자,子弟자제,孝女효녀,名山명산,名門명문,世間세간,世子세자,後世후세,萬世만세,自力자력,自立자립,自活자활,自國자국,自白자백,中立중립,國立국립,生活생활,動物동물,正門정문,直後직후,直立직립,平日평일,平生평생,平年평년,平時평시,不平불평,不安불안,不正부정,不動부동,不孝불효,全國전국,全校전교,每日매일,每月매월,每事매사,時空시공,時事시사'};
 for(const L in LEVELS)for(const k in LEVELS[L])LEVELS[L][k]=LEVELS[L][k].split(',').map(s=>{const h=s[0],n=s.lastIndexOf(' '),m=s.slice(1,n),u=s.slice(n+1);return{h,m,u,t:m+' '+u}});
 for(const L in WORDS)WORDS[L]=WORDS[L].split(',').map(s=>({h:s.slice(0,2),t:s.slice(2)}));
 const ALL=L=>Object.values(LEVELS[L]).flat();
@@ -124,13 +126,19 @@ function quiz(){const order=mix(SETS[set]);let n=0,score=0;
       b.className='ok';box.querySelectorAll('button').forEach(x=>x.disabled=true);if(!missed){score++;known.add(a.h);save();stars()}say('맞았어요!');n++;timer=setTimeout(next,900)});return b}));
     $('view').replaceChildren(el('div',{textContent:`${n+1} / 10`}),el('div',{className:'q'},rev?`‘${a.t}’ 한자는?`:hj(a.h)),box)};
   next()}
-function word(){const order=mix(WORDS[level]).slice(0,10);let n=0,score=0;
-  const next=()=>{say('');if(n===10){$('view').replaceChildren(el('div',{className:'q',textContent:`10문제 중 ${score}개 맞았어요!`}),el('div',{className:'row'},btn('다시 풀기',show)));return}
+let listing=false;
+function word(){
+  const tabs=el('div',{className:'row'},btn('문제 풀기',()=>{listing=false;show()},!listing),btn(`낱말 ${WORDS[level].length}개 보기`,()=>{listing=true;show()},listing)),box0=el('div');
+  $('view').append(tabs,box0);
+  if(listing){box0.append(el('div',{className:'words'},...WORDS[level].map(w=>{const b=el('button',{},hj(w.h),el('span',{textContent:w.t}));
+    b.onclick=()=>say(`${w.h} ${w.t} = ${[...w.h].map(c=>Object.keys(LEVELS).flatMap(ALL).find(x=>x.h===c).t).join(' + ')}`);return b})));return say('낱말을 누르면 글자의 뜻이 나와요.')}
+  const order=mix(WORDS[level]).slice(0,10);let n=0,score=0;
+  const next=()=>{say('');if(n===10){box0.replaceChildren(el('div',{className:'q',textContent:`10문제 중 ${score}개 맞았어요!`}),el('div',{className:'row'},btn('다시 풀기',show)));return}
     const a=order[n],rev=n%2===1,opts=mix([a,...mix(WORDS[level].filter(x=>x!==a)).slice(0,5)]);let missed=false;
     const box=el('div',{className:'two'},...opts.map(o=>{const b=btn(rev?hj(o.h):o.t,()=>{
       if(o!==a){b.className='no';b.disabled=true;missed=true;return say('다시 골라 볼까요?')}
       b.className='ok';box.querySelectorAll('button').forEach(x=>x.disabled=true);if(!missed)score++;say(`${a.h} ${a.t}`);n++;timer=setTimeout(next,1300)});return b}));
-    $('view').replaceChildren(el('div',{textContent:`${n+1} / 10`}),el('div',{className:'q'},rev?`‘${a.t}’는 어느 것?`:hj(a.h)),box)};
+    box0.replaceChildren(el('div',{textContent:`${n+1} / 10`}),el('div',{className:'q'},rev?`‘${a.t}’는 어느 것?`:hj(a.h)),box)};
   next()}
 function pair(){const six=mix(ALL(level)).slice(0,8),cards=mix(six.flatMap(c=>[{c,k:'h'},{c,k:'t'}]));let first=null,busy=false,done=0,tries=0;
   $('view').append(el('div',{className:'pairs'},...cards.map(x=>{const b=btn('?',()=>{
